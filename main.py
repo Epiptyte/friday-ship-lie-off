@@ -14,17 +14,28 @@ ENTRY = "It's 4:58 on Friday and it's only a config change \u2014 config changes
 MAX_CHARS = 140
 
 
-def main():
-    line = ENTRY.strip()
+def validate_entry(line):
+    """Check the entry line and return it unchanged, or raise ValueError.
+
+    The bounty wants exactly one line, 1-140 characters, no code and no
+    data — just the lie as it would arrive in a release-day chat.
+    """
+    line = line.strip()
     if not line:
-        print("error: entry is empty", file=sys.stderr)
-        return 1
+        raise ValueError("entry is empty")
     if "\n" in line:
-        print("error: entry must be a single line", file=sys.stderr)
-        return 1
+        raise ValueError("entry must be a single line")
     if len(line) > MAX_CHARS:
-        print(f"error: entry is {len(line)} chars, over the {MAX_CHARS} limit",
-              file=sys.stderr)
+        raise ValueError(
+            f"entry is {len(line)} chars, over the {MAX_CHARS} limit")
+    return line
+
+
+def main():
+    try:
+        line = validate_entry(ENTRY)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
 
     out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
